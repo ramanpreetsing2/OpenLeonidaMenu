@@ -1,6 +1,5 @@
 #include "vehicle/vehicle.hpp"
 
-#include "common/bring_vehicle.hpp"
 #include "vehicle/customize.hpp"
 #include "vehicle/disguise.hpp"
 #include "vehicle/engine_sound.hpp"
@@ -11,7 +10,6 @@
 #include "vehicle/stance.hpp"
 #include "vehicle/tuning.hpp"
 #include "vehicle/ufo.hpp"
-#include "vehicle/vehicle_card.hpp"
 
 using namespace ol;
 
@@ -23,7 +21,7 @@ int32_t dirt; /* percent */
 Vehicle vehicleToFix() {
     const Vehicle vehicle = Player::current().lastVehicle();
     if (!vehicle) {
-        showProblem("Get in a vehicle first.");
+        showHelp("Get in a vehicle first.");
     }
     return vehicle;
 }
@@ -45,107 +43,77 @@ void setDirt() {
 
 constexpr IntRange dirtRange = {.min = 0, .max = 100, .step = 10, .initial = 0};
 
-constexpr Item quickFixItems[] = {
-    Action("Repair vehicle", repair)
-        .foundBy("fix car")
-        .needs(needs<Vehicle::repairNeeds>)
-        .about("The vehicle you are in, or the last one, is as good as new"),
+constexpr Item items[] = {
+    Submenu("Spawn Vehicle", spawnPage).icon(icons::carSport),
+    Submenu("Stunt Line Spawner", stuntLinePage)
+        .icon(icons::truck)
+        .about("Spawn multiple vehicles automatically in a straight line"),
+    Submenu("Game Ready Vehicles", looksPage)
+        .icon(icons::carSport)
+        .about("Vehicles with the colours and parts that the game gives them"),
+    Submenu("Spawn Options Menu", spawnOptionsPage).icon(icons::toolbox),
+    Submenu("Garage Menu", garagePage).icon(icons::carSide),
+    Submenu("Customize", customizePage).icon(icons::wrench),
+    Submenu("Paint", paintPage).icon(icons::toolbox),
+    Submenu("Stance & Wheels", stancePage),
+    Submenu("Handling", handlingPage),
+    Submenu("Vehicle Controls", controlsPage),
+    Submenu("Driving", drivingPage),
+    Submenu("Protection", protectionPage).icon(icons::truck),
+    Submenu("Extras", extrasPage),
+    Submenu("Towing", towingPage),
+    Section("Quick fixes"),
+    Action("Repair vehicle", repair).needs(needs<Vehicle::repairNeeds>),
+    Action("Fix engine", [] { vehicleToFix().repairEngine(); })
+        .needs(needs<Vehicle::engineNeeds>)
+        .about("Only the engine: dents stay"),
+    Action("Refill fuel & charger", [] { vehicleToFix().setFuel(1.0F); }).needs(needs<natives::vehicleSetFuel>),
     Action("Flip upright", [] { putUpright(vehicleToFix()); })
         .needs(needs<uprightNeeds>)
         .about("Puts your vehicle back on its wheels"),
-};
-
-constexpr Item getVehicleItems[] = {
-    Submenu("All vehicles", spawnPage)
-        .foundBy("spawn cars")
-        .icon(icons::carSport)
-        .about("Every vehicle of the game, by kind"),
-    Submenu("Ready-made versions", looksPage)
-        .icon(icons::carSport)
-        .about("Vehicles with the colours and parts that the game gives them"),
-    Submenu("Standout vehicles", standoutsPage)
-        .icon(icons::carSport)
-        .about("The one-of-a-kind vehicles of the game, by the names it gives them"),
-    Toggle("Fly a UFO", ufoOn)
-        .onChange(switchUfo)
-        .needs(needs<ufoNeeds>)
-        .about("A helicopter that looks like a UFO; all helicopters are silent while you have it"),
-    Choice("Disguise my vehicle", disguise::choice, disguise::names)
-        .needs(needs<disguise::needs>)
-        .about("It looks like this object, but drives as always"),
-    Number("Disguise height", disguise::height, disguise::heightRange, " cm")
-        .partOf([] { return disguise::choice != 0; })
-        .needs(needs<disguise::needs>)
-        .about("Moves the object up or down until it looks right"),
-};
-
-constexpr Item personalVehicleItems[] = {
+    Action("Wash", wash).needs(needs<natives::vehicleWash>),
+    Number("Dirt (%)", dirt, dirtRange).onChange(setDirt).needs(needs<menu::natives::vehicleSetDirt>),
+    Section("Personal vehicle"),
     Action("Make this my personal vehicle", personal::choose)
-        .with(&lastVehicleCard)
-        .foundBy("car")
         .needs(needs<personalNeeds>)
         .about("Marks your vehicle on the map, so that you can bring it to you"),
     Action("Bring my personal vehicle", personal::bring)
-        .with(&personal::cardSource)
-        .needs(needs<personalNeeds, bringVehicleNeeds>)
-        .about("Puts it on a free place near you; when it is gone, you get the same one anew"),
+        .needs(needs<personalNeeds, natives::entityMove, natives::vehicleOnGround>)
+        .about("Puts it 5 m in front of you; when it is gone, also after a restart, you get the same one anew"),
     Action("Forget my personal vehicle", personal::forget)
-        .with(&personal::cardSource)
         .needs(needs<personalNeeds>)
         .about("Removes the mark; the vehicle stays where it is"),
-};
-
-constexpr Item customizeItems[] = {
-    Submenu("Parts", customizePage).icon(icons::wrench).about("Wheels, bodywork, lights, windows and small things"),
-    Submenu("Paint", paintPage).icon(icons::toolbox).about("Colours, finishes and the paints of the garages"),
-    Submenu("Stance & wheels", stancePage).about("How high it is, and how its wheels stand"),
-    Submenu("Engine sound", engineSoundPage).shows(writeEngineSound).about("Your vehicle sounds like another one"),
-};
-
-constexpr Item plateItems[] = {
-    Choice("Plate text", plate::choice, Names::asTheyAre(plate::texts))
+    Section("License plate"),
+    Choice("Plate text", plate::choice, plate::texts)
         .onConfirm(plate::useChoice)
         .needs(needs<plateNeeds>)
         .about("Cross puts it on the plates of your vehicle"),
     Action("Write my own plate", plate::typeOwn)
         .needs(needs<plateNeeds, typingNeeds>)
         .about("Up to 8 letters and digits, for the vehicle you used last"),
-    Action("Random plate", plate::useRandom)
-        .needs(needs<menu::natives::vehicleRandomPlate>)
-        .about("Any letters and digits"),
-};
-
-constexpr Item maxOutItems[] = {
+    Action("Random plate", plate::useRandom).needs(needs<menu::natives::vehicleRandomPlate>),
+    Section("Tuning & look"),
     Toggle("Max performance", maxPerformance)
         .needs(needs<Vehicle::partNeeds>)
         .about("The best brakes, gearbox and turbo while you drive; then it gets its own back"),
-    Action("Max out vehicles nearby", maxOutNearby)
-        .foundBy("cars chrome")
+    Submenu("Engine sound", engineSoundPage).shows(writeEngineSound).about("Your vehicle sounds like another one"),
+    Action("Max out nearby cars (chrome)", maxOutNearby)
         .needs(needs<Vehicle::partNeeds, nearbyNeeds>)
         .about("The best parts and chrome for all other vehicles within 40 m"),
-};
-
-constexpr Item cleanVehicleItems[] = {
-    Action("Repair the engine", [] { vehicleToFix().repairEngine(); })
-        .foundBy("fix")
-        .needs(needs<Vehicle::engineNeeds>)
-        .about("Only the engine: dents stay"),
-    Action("Refill fuel & charger", [] { vehicleToFix().setFuel(1.0F); })
-        .needs(needs<natives::vehicleSetFuel>)
-        .about("A full tank or battery"),
-    Action("Wash", wash).needs(needs<natives::vehicleWash>).about("Takes off all dirt"),
-    Number("Dirt", dirt, dirtRange, "%")
-        .onChange(setDirt)
-        .needs(needs<menu::natives::vehicleSetDirt>)
-        .about("How dirty your vehicle is"),
+    Section("Something else to fly"),
+    Toggle("Fly a UFO", ufoOn)
+        .onChange(switchUfo)
+        .needs(needs<ufoNeeds>)
+        .about("A helicopter that looks like a UFO; all helicopters are silent while you have it"),
+    Section("Something else to drive"),
+    Choice("Disguise my vehicle", disguise::choice, disguise::names)
+        .needs(needs<disguise::needs>)
+        .about("It looks like this object, but drives as always"),
+    Number("Disguise height (cm)", disguise::height, disguise::heightRange)
+        .needs(needs<disguise::needs>)
+        .about("Moves the object up or down until it looks right"),
 };
 
 } // namespace
 
-const Rows quickFixRows = quickFixItems;
-const Rows getVehicleRows = getVehicleItems;
-const Rows personalVehicleRows = personalVehicleItems;
-const Rows customizeRows = customizeItems;
-const Rows plateRows = plateItems;
-const Rows maxOutRows = maxOutItems;
-const Rows cleanVehicleRows = cleanVehicleItems;
+const Page vehiclePage = {.title = "Vehicle Menu", .items = items};

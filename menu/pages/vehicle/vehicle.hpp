@@ -1,24 +1,17 @@
 #pragma once
 
-#include "common/arranged.hpp"
-
 #include "ol/ol.hpp"
 
 /* One metre per second, in km/h. */
 inline constexpr float kmh = 3.6F;
 
-extern const Rows quickFixRows;
-extern const Rows getVehicleRows;
-extern const Rows personalVehicleRows;
-extern const Rows customizeRows;
-extern const Rows plateRows;
-extern const Rows maxOutRows;
-extern const Rows cleanVehicleRows;
+extern const ol::Page vehiclePage;
 
-/* All vehicles, and what happens when one comes */
+/* Spawn Vehicle and Spawn Options Menu */
 extern ol::Page spawnPage;
+extern ol::Page stuntLinePickPage;
+extern const ol::Page stuntLinePage;
 extern const ol::Page spawnOptionsPage;
-extern const Rows deleteSpawnRows;
 extern const ol::Feature spawnFeature;
 
 /* Makes a vehicle in front of the player, some frames later. The parts are what it wears instead of what comes with its
@@ -26,55 +19,29 @@ extern const ol::Feature spawnFeature;
 void spawnVehicle(ol::VehicleModel model, const ol::VehicleVariant &look = {},
                   ol::List<const ol::VehiclePart> parts = {});
 
-/* The same for one that the player picked: when they want to keep driving, it takes the place of theirs. */
-void getVehicle(ol::VehicleModel model, const ol::VehicleVariant &look = {},
-                ol::List<const ol::VehiclePart> parts = {});
-
 /* A trailer: the player and their vehicle stay where they are. */
 void spawnTrailer(ol::VehicleModel model);
 
 /* Throws a new vehicle, metres per second. Only the last few stay. Does nothing while another one loads. */
 void shootVehicle(ol::VehicleModel model, const ol::Vec3 &from, const ol::Vec3 &velocity);
 
-/* Ready-made versions: every ready-made look of every vehicle */
+/* Game Ready Vehicles: every ready-made look of every vehicle */
 extern const ol::Page looksPage;
 
-/* Standout vehicles: the looks that the game has a name for */
-extern ol::Page standoutsPage;
-
-extern const Rows neonRows;
-void showNeon(const ol::Page &page); /* for the `opened` of their page */
-extern const Rows doorAndLightRows;
+extern const ol::Page controlsPage;
 extern const ol::Feature controlsFeature;
 
-extern const Rows speedRows;
-extern const Rows stickToGroundRows;
-extern const Rows boostRows;
-extern const Rows speedometerRows;
-extern const Rows crowdRows;
+extern const ol::Page drivingPage;
 extern const ol::Feature drivingFeature;
 
-extern const Rows lastCarRows;
-extern const Rows carLookRows;
-extern const Rows driftRows;
-extern const Rows stuntRows;
-extern const Rows seatRows;
-extern const Rows drivingHelpRows;
-extern const Rows carWeaponRows;
-extern const Rows troubleRows;
-extern const Rows breakVehicleRows;
-extern const Rows carryRows;
+extern const ol::Page extrasPage;
 extern const ol::Feature extrasFeature;
 
-extern const Rows trailerRows;
+extern const ol::Page towingPage;
 
 /* Protection */
 extern const ol::Page protectionPage;
-extern const Rows stealRows;
-extern const Rows vehicleGodRows;
-extern const Rows carForcefieldRows;
 extern const ol::Feature protectionFeature;
-extern bool noVisualDamage;
 
 /* Like Vehicle::repair, but one that is protected stays protected. */
 void repairVehicle(const ol::Vehicle &vehicle);
