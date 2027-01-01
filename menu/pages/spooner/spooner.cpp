@@ -1,6 +1,7 @@
 #include "spooner/spooner.hpp"
 
 #include "common/map_mark.hpp"
+#include "common/spawn_place.hpp"
 #include "common/spawned.hpp"
 #include "spooner/around.hpp"
 #include "spooner/made.hpp"
@@ -172,10 +173,8 @@ constexpr Item spawnedThingItems[] = {
 void spawnObject(uint64_t model) {
     constexpr float distance = 4.0F; /* metres */
     constexpr float below = 0.8F;
-    const Player player = Player::current();
-    const Vec3 forward = player.forward();
-    const Vec3 step = {.x = forward.x * distance, .y = forward.y * distance, .z = -below};
-    if (!requestProp({.model = model, .position = player.position() + step, .forward = forward}, appeared)) {
+    const SpawnSpot spot = spawnPlaceObject(Player::current(), distance, below);
+    if (!requestProp({.model = model, .position = spot.position, .forward = spot.forward}, appeared)) {
         showProblem("Wait for the last object to appear.");
     }
 }

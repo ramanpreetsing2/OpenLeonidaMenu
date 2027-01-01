@@ -1,5 +1,7 @@
 #include "common/bring_vehicle.hpp"
 
+#include "common/spawn_place.hpp"
+
 using namespace ol;
 
 void bringVehicle(const Vehicle &vehicle) {
@@ -10,10 +12,9 @@ void bringVehicle(const Vehicle &vehicle) {
         return;
     }
     const VehicleSize size(vehicle);
-    const Vec3 forward = player.forward();
-    const Vec3 wish = alongGround(player.position(), forward.horizontal() * distance) + above;
+    const SpawnSpot spot = spawnPlaceVehicle(player, distance);
     VehiclePose pose;
-    if (!findRoomNear(wish, forward, player.position(), size, vehicle, pose)) {
+    if (!findRoomNear(spot.position, spot.forward, player.position(), size, vehicle, pose)) {
         showProblem("There is no room for it here. Go to a more open place.");
         return;
     }

@@ -1,6 +1,7 @@
 #include "tree/tree.hpp"
 
 #include "about/about.hpp"
+#include "common/spawn_place.hpp"
 #include "misc/misc.hpp"
 #include "settings/settings.hpp"
 
@@ -25,6 +26,8 @@ constexpr Part settingsParts[] = {
     Section("Buttons"),
     Submenu("Buttons", buttonsPage).about("What opens the menu, and what each button does"),
     shortcutRows,
+    Section("Spawning"),
+    spawnLocationRows,
     Section("More"),
     slowMenuRows,
     Submenu("Connections", connectionsPage)

@@ -7,6 +7,7 @@
 #include "common/fight.hpp"
 #include "common/fixed_list.hpp"
 #include "common/open_place.hpp"
+#include "common/spawn_place.hpp"
 #include "common/people.hpp"
 #include "common/saved_model.hpp"
 #include "common/spawned.hpp"
@@ -91,13 +92,13 @@ uint64_t nextModel() {
 }
 
 void spawnNext() {
-    constexpr float nearest = 2.0F; /* metres */
-    constexpr float farthest = 5.0F;
+    constexpr float distance = 3.5F; /* metres */
     const Player player = Player::current();
+    const SpawnSpot spot = spawnPlacePerson(player, distance);
     const PersonRequest request = {
         .model = nextModel(),
-        .position = openPlaceAround(player, nearest, farthest),
-        .forward = player.forward(),
+        .position = spot.position,
+        .forward = spot.forward,
     };
     if (requestPerson(request, appeared)) {
         wanted--;

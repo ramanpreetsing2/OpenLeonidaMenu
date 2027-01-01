@@ -2,6 +2,7 @@
 
 #include "common/game_lists.hpp"
 #include "common/new_vehicle.hpp"
+#include "common/spawn_place.hpp"
 #include "common/spawned.hpp"
 #include "vehicle/looks.hpp"
 #include "vehicle/tuning.hpp"
@@ -134,24 +135,28 @@ void startLineSpawn(VehicleModel model) {
     }
     lineTask.cancel();
     const Player player = Player::current();
-    Vec3 dir = player.forward().horizontal().normalized();
-    if (dir.lengthSquared() <= 0.0001F) {
-        dir = {.x = 0.0F, .y = 1.0F};
-    }
+    const Vec3 dir = spawnForward(player);
     const Vec3 facing = (lineFormation == 0) ? Vec3{.x = -dir.y, .y = dir.x} : dir;
+    Vec3 origin = player.position();
+    int32_t startDist = lineStartDistance;
+    Vec3 hit;
+    if (spawnLocation == static_cast<int32_t>(SpawnLocation::Crosshair) && spawnCrosshairHit(player, hit)) {
+        origin = hit;
+        startDist = 0;
+    }
 
     lineState = {
         .active = true,
         .model = model,
         .look = isClean ? cleanLookOf(model) : VehicleVariant{},
-        .origin = player.position(),
+        .origin = origin,
         .direction = dir,
         .facing = facing,
         .target = clamp(lineCount, lineCountRange.min, lineCountRange.max),
         .index = 0,
         .spawned = 0,
         .busyRetries = 0,
-        .startDist = lineStartDistance,
+        .startDist = startDist,
         .spacing = lineSpacing,
     };
     lastLineModel = model;
@@ -207,15 +212,13 @@ bool startsInAir(VehicleModel model) {
     return spawnInAir && spawnInside && isAircraft(model);
 }
 
-/* Some metres ahead of the player, and a bit above the ground, which a slope would otherwise hide a part of. */
+/* At the crosshair or ahead of the camera center, a bit above the ground so a slope does not hide part of it. */
 VehicleRequest requestAhead(VehicleModel model, float distance) {
-    constexpr Vec3 above = {.z = 1.0F};
-    const Player player = Player::current();
-    const Vec3 forward = player.forward();
+    const SpawnSpot spot = spawnPlaceVehicle(Player::current(), distance);
     return {
         .model = model,
-        .position = alongGround(player.position(), forward.horizontal() * distance) + above,
-        .forward = forward,
+        .position = spot.position,
+        .forward = spot.forward,
     };
 }
 
@@ -301,6 +304,9 @@ void openGroups(const Page & /*page*/) {
 }
 
 constexpr Item optionItems[] = {
+    Choice("Spawn location", spawnLocation, spawnLocationNames)
+        .foundBy("crosshair camera center spawn where")
+        .about("Where vehicles, objects and people appear: at your crosshair or ahead of the camera"),
     Toggle("Spawn inside", spawnInside).about("You sit in every vehicle that you spawn"),
     Toggle("Aircraft spawn in the air", spawnInAir)
         .needs(needs<natives::entitySetVelocity, natives::vehicleKeepEngine, natives::vehicleStartEngine>)

@@ -1,6 +1,6 @@
 #include "spooner/peds.hpp"
 
-#include "common/open_place.hpp"
+#include "common/spawn_place.hpp"
 #include "common/people.hpp"
 #include "common/spawned.hpp"
 
@@ -104,12 +104,11 @@ constexpr Item animalItems[] = {
 
 void spawnPed(uint64_t model) {
     constexpr float distance = 3.0F; /* metres */
-    const Player player = Player::current();
-    const Vec3 forward = player.forward().horizontal();
+    const SpawnSpot spot = spawnPlacePerson(Player::current(), distance, true);
     const PersonRequest request = {
         .model = model,
-        .position = openPlaceAlong(player, forward * distance),
-        .forward = forward * -1.0F,
+        .position = spot.position,
+        .forward = spot.forward,
     };
     if (!requestPerson(request, appeared)) {
         showProblem("Wait for the last one to appear.");

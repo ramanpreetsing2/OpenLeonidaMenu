@@ -4,6 +4,7 @@
 
 #include "bodyguard/lookalike.hpp"
 #include "common/fight.hpp"
+#include "common/spawn_place.hpp"
 #include "common/people.hpp"
 #include "common/spawned.hpp"
 
@@ -43,11 +44,11 @@ void cloneAppeared(const Person &clone) {
 void makeClone() {
     constexpr float distance = 2.0F; /* metres */
     const Player player = Player::current();
-    const Vec3 forward = player.forward().horizontal();
+    const SpawnSpot spot = spawnPlacePerson(player, distance, true);
     const PersonRequest request = {
         .model = player.model(),
-        .position = player.position() + (forward * distance),
-        .forward = forward * -1.0F,
+        .position = spot.position,
+        .forward = spot.forward,
     };
     if (!requestPerson(request, cloneAppeared)) {
         showProblem("Wait for the last one to appear.");

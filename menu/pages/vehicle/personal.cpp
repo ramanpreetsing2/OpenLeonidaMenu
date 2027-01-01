@@ -2,6 +2,7 @@
 
 #include "common/bring_vehicle.hpp"
 #include "common/new_vehicle.hpp"
+#include "common/spawn_place.hpp"
 #include "vehicle/part_room.hpp"
 #include "vehicle/saved_car.hpp"
 
@@ -53,11 +54,11 @@ void made(const Vehicle &again, VehicleResult /*result*/) {
 
 void makeAgain(const Player &player) {
     constexpr float distance = 5.0F; /* metres */
-    constexpr Vec3 above = {.z = 1.0F};
+    const SpawnSpot spot = spawnPlaceVehicle(player, distance);
     const VehicleRequest request = {
         .model = saved.model(),
-        .position = alongGround(player.position(), player.forward().horizontal() * distance) + above,
-        .forward = player.forward(),
+        .position = spot.position,
+        .forward = spot.forward,
         .seenFrom = player.position(),
     };
     if (!requestVehicle(request, made)) {

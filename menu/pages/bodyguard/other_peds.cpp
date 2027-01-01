@@ -5,6 +5,7 @@
 #include "common/arming.hpp"
 #include "common/fight.hpp"
 #include "common/open_place.hpp"
+#include "common/spawn_place.hpp"
 #include "common/people.hpp"
 #include "common/spawned.hpp"
 
@@ -99,10 +100,8 @@ void spawnNext() {
 
 void spawnAhead(uint64_t personModel, PersonReady ready) {
     constexpr float distance = 2.0F; /* metres */
-    const Player player = Player::current();
-    const Vec3 forward = player.forward();
-    const Vec3 place = openPlaceAlong(player, forward.horizontal() * distance);
-    requestPerson({.model = personModel, .position = place, .forward = forward}, ready);
+    const SpawnSpot spot = spawnPlacePerson(Player::current(), distance);
+    requestPerson({.model = personModel, .position = spot.position, .forward = spot.forward}, ready);
 }
 
 void spawnPet() {

@@ -1,6 +1,7 @@
 #include "vehicle/ufo.hpp"
 
 #include "common/sound_volume.hpp"
+#include "common/spawn_place.hpp"
 
 using namespace ol;
 
@@ -79,11 +80,11 @@ void askForHelicopter() {
         step = Step::Saucer;
         return;
     }
-    const Vec3 forward = player.forward().horizontal();
+    const SpawnSpot spot = spawnPlaceVehicle(player, distance);
     const VehicleRequest request = {
         .model = VehicleModel::Buzzard,
-        .position = player.position() + (forward * distance),
-        .forward = forward,
+        .position = spot.position,
+        .forward = spot.forward,
         .seenFrom = player.position(),
     };
     if (requestVehicle(request, helicopterCame)) {

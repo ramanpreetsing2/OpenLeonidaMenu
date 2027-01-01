@@ -1,6 +1,7 @@
 #include "stats/bags.hpp"
 
 #include "common/fixed_list.hpp"
+#include "common/spawn_place.hpp"
 
 using namespace ol;
 
@@ -44,13 +45,12 @@ void drop(int32_t cash) {
         return;
     }
     const Player player = Player::current();
-    const Vec3 forward = player.forward().horizontal();
-    if (!player.canMoveBy(forward * distance)) {
+    const SpawnSpot spot = spawnPlaceObject(player, distance, below);
+    if (!spot.atCrosshair && !player.canMoveBy(spot.forward * distance)) {
         showProblem("There is no room in front of you.");
         return;
     }
-    const Vec3 step = {.x = forward.x * distance, .y = forward.y * distance, .z = -below};
-    if (!requestProp({.model = duffelBag, .position = player.position() + step, .forward = forward}, appeared)) {
+    if (!requestProp({.model = duffelBag, .position = spot.position, .forward = spot.forward}, appeared)) {
         showProblem("Wait for the last object to appear.");
         return;
     }

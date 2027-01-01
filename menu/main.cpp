@@ -6,6 +6,7 @@
 #include "animations/paired.hpp"
 #include "bodyguard/bodyguard.hpp"
 #include "bodyguard/convoy_models.hpp"
+#include "common/spawn_place.hpp"
 #include "misc/colours.hpp"
 #include "misc/crash_camera.hpp"
 #include "misc/minimap_shape.hpp"
@@ -107,6 +108,7 @@ const Feature *const features[] = {
     &bodyRatingFeature, /* after the pages where the ratings are chosen */
     &wantedFeature,
     &otherClothesFeature,
+    &spawnLocationFeature,
     &spawnFeature,
     &controlsFeature,
     &protectionFeature,
